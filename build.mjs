@@ -285,6 +285,14 @@ ${now ? `<section class="now"><h2 id="now"><a href="${esc(rel(now.url))}">now</a
 
 // ── write ───────────────────────────────────────────────────────────────────────────
 
+// Refuse to replace the previous site if the input is empty or overlaps the output.
+if (!pages.length) throw new Error('No pages found in ' + VAULT + '. Keeping the last build.');
+const sourceRoot = fs.realpathSync(VAULT);
+const outputRoot = fs.existsSync(OUT) ? fs.realpathSync(OUT) : OUT;
+if (sourceRoot === outputRoot || sourceRoot.startsWith(outputRoot + path.sep) ||
+    outputRoot.startsWith(sourceRoot + path.sep)) {
+  throw new Error('VAULT and the generated docs directory must be separate.');
+}
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const page of pages) {
